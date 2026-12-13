@@ -32,3 +32,7 @@ Vercel: import the repo, set `ANTHROPIC_API_KEY` (and optionally `CLAUDE_MODEL`,
 ## Not built yet
 
 Online booking and private chat with the monk existed in the claude.ai prototype (https://claude.ai/artifact/QW2vXqX2GpYWTerug1Uzgg) but need a database and a monk login here. For now visitors contact the monk by phone.
+
+## Video editing
+
+The owner also sends raw footage (dhamma talks, temple, ศาลาใจ promos) to be edited into finished videos. Use the `video-editor` skill (`.claude/skills/video-editor/`): run its `scripts/setup.sh` first in a new container, work in `video-projects/` (git-ignored), never commit footage.
