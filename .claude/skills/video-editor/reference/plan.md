@@ -36,7 +36,7 @@ Video: `{"src": "raw/a.mp4", ...}`. Photo: `{"image": "raw/p.jpg", "dur": 4, ...
 | `speed` | 0.25-4 (audio pitch kept) |
 | `volume` | clip audio gain (1 = as is); `mute: true` to silence it |
 | `fit` | `crop` (fill, crop edges), `blur` (fit inside, blurred copy behind), `pad` (black bars). Default: crop if the shape is close to the output's, else blur; crop when `focus_x`/`focus_y` is set |
-| `focus_x`, `focus_y` | 0-1, where to keep when cropping (0 = left/top). Vertical from horizontal: put it on the speaker |
+| `focus_x`, `focus_y` | 0-1, where to keep when cropping (0 = left/top). Vertical from horizontal: put it on the speaker. `[from, to]` pans smoothly across the clip (e.g. `[0.08, 0.92]` sweeps a wide photo left to right); photos that move are rendered at 3x and scaled down, so motion is smooth |
 | `zoom` | `true` (1.0→1.12) or `{"from": 1.0, "to": 1.15, "x": 0.5, "y": 0.4}`; from = to gives a static punch-in |
 | `color` | preset: `natural bright warm golden cool cinematic soft vintage bw faded`, or a `.cube` LUT path, or `{"preset":"warm","brightness":0.02,"contrast":1.05,"saturation":1.1,"gamma":1.0,"warmth":0.3,"lut":"x.cube","vignette":true,"sharpen":true}` |
 | `stabilize` | `true`: two-pass vid.stab (shaky handheld) |
@@ -64,7 +64,8 @@ HDR phone footage (HLG/PQ) is tone-mapped to SDR automatically. Rotation metadat
 
 Options: `pos` (`"top"|"center"|"bottom"` or `[x, y]` fractions), `font`, `size` (fraction of
 short side, e.g. 0.08, or px), `color` (`"FFE066"`), `fade_in`/`fade_out` (s),
-`animate` (`"rise"` or `"pop"`). Use `\n` in text for a line break.
+`animate` (`"rise"` or `"pop"`), `sub_size` (fraction of short side for the second line).
+`fade_in: 0` on the first title so it shows on frame one (TikTok/Reels feed and cover). Use `\n` in text for a line break.
 
 ## SUBTITLES
 

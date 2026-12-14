@@ -102,6 +102,10 @@ version (`"quality": "web"` or `"small"`), or split it into parts.
   (check that it doesn't sound robotic).
 - **Tone for ศาลาใจ content**: gentle, unhurried, respectful. No flashy effects over a monk
   teaching. Lower third with the speaker's name and temple when they first appear.
+- **TikTok/Reels safe zone** (1080x1920): keep text between y 0.15 and 0.72 of the height
+  and away from the right edge around y 0.45-0.85 (buttons); the bottom 18% is covered by the
+  caption and username. Photo slideshows: 2.4-3.8 s a shot, alternate zoom in/out, pan wide
+  shots with `focus_x: [a, b]`, title from frame one. No audio needed when the user adds music in the app.
 - Length guide: TikTok/Reels 30-90 s; YouTube Shorts ≤ 60 s; YouTube main 5-15 min;
   Facebook 1-3 min.
 

@@ -149,7 +149,17 @@ def fit_filter(fit, W, H, fx=0.5, fy=0.5):
                 f"[fg]scale={W}:{H}:force_original_aspect_ratio=decrease:flags=lanczos[fgs];"
                 f"[bgb][fgs]overlay=(W-w)/2:(H-h)/2")
     return (f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={W}:{H}:(iw-{W})*{fx}:(ih-{H})*{fy}")
+            f"crop={W}:{H}:'(iw-{W})*{fx}':'(ih-{H})*{fy}'")
+
+def move_expr(v, dur, default=0.5):
+    """A number, or [from, to] that moves smoothly (ease in/out) over the clip."""
+    if v is None:
+        return default
+    if isinstance(v, (list, tuple)):
+        a, b = float(v[0]), float(v[1])
+        e = f"min(t/{max(dur, 0.1):.3f},1)"
+        return f"({a}+({b}-{a})*{e}*{e}*(3-2*{e}))"
+    return float(v)
 
 def zoom_filter(z, W, H, dur):
     if not z:
@@ -157,12 +167,12 @@ def zoom_filter(z, W, H, dur):
     if z is True:
         z = {"from": 1.0, "to": 1.12}
     a, b = float(z.get("from", 1.0)), float(z.get("to", 1.12))
-    fx, fy = float(z.get("x", 0.5)), float(z.get("y", 0.5))
+    fx, fy = move_expr(z.get("x"), dur), move_expr(z.get("y"), dur)
     d = max(dur, 0.1)
     # scale each frame a little more, then crop back to the frame around the focus point
     expr = f"({a}+({b}-{a})*min(t/{d:.3f},1))"
     return (f"scale=w='2*trunc({W}*{expr}/2)':h='2*trunc({H}*{expr}/2)':eval=frame:flags=bicubic,"
-            f"crop={W}:{H}:(iw-{W})*{fx}:(ih-{H})*{fy}")
+            f"crop={W}:{H}:'(iw-{W})*{fx}':'(ih-{H})*{fy}'")
 
 def clip_segments(c, info):
     """Source-time segments kept from this clip."""
@@ -230,7 +240,11 @@ def render_clip(i, c, W, H, fps, work, preview):
     if fit is None:
         sa = info["w"] / info["h"] if info["h"] else W / H
         fit = "crop" if abs(sa - W / H) / (W / H) < 0.12 else "blur"
-    fx, fy = float(c.get("focus_x", 0.5)), float(c.get("focus_y", 0.5))
+    fx, fy = move_expr(c.get("focus_x"), dur), move_expr(c.get("focus_y"), dur)
+    zoom = c.get("zoom", True if c.get("image") else None)
+    # photos that move are worked on at 3x size, then scaled down: smooth sub-pixel motion
+    ss = 3 if c.get("image") and (zoom or isinstance(c.get("focus_x"), list)
+                                  or isinstance(c.get("focus_y"), list)) else 1
 
     args = ["ffmpeg", "-hide_banner", "-y", "-v", "error"]
     if c.get("image"):
@@ -275,8 +289,9 @@ def render_clip(i, c, W, H, fps, work, preview):
     if c.get("denoise"):
         chain.append("hqdn3d=3:3:6:6")
     chain_s = ",".join(chain)
-    vf.append(f"[vcat]{chain_s + ',' if chain_s else ''}{fit_filter(fit, W, H, fx, fy)}[vfit]")
-    tail = [x for x in [zoom_filter(c.get("zoom", True if c.get("image") else None), W, H, dur),
+    vf.append(f"[vcat]{chain_s + ',' if chain_s else ''}{fit_filter(fit, W*ss, H*ss, fx, fy)}[vfit]")
+    tail = [x for x in [zoom_filter(zoom, W*ss, H*ss, dur),
+                        f"scale={W}:{H}:flags=lanczos" if ss > 1 else "",
                         color_filter(c.get("color")),
                         "unsharp=5:5:0.4:5:5:0" if c.get("sharpen") else "",
                         f"fps={fps}", "setsar=1", "format=yuv420p"] if x]
@@ -378,7 +393,11 @@ def title_event(t, start, end, W, H):
     S = min(W, H)
     if t.get("sub"):
         sub_size = {"lower": 0.034, "title": 0.045, "end": 0.04}.get(style, 0.042) * S * (1.15 if H > W else 1)
-        text += f"\\N{{\\fnSarabun\\b0\\fs{round(sub_size)}\\alpha&H20&}}" + subs.ass_escape(t["sub"])
+        if t.get("sub_size"):
+            sub_size = float(t["sub_size"]) * S
+        thin = "\\bord3\\shad2" if style == "big" else ""
+        text += (f"\\N{{\\fnSarabun SemiBold\\b0\\fs{round(sub_size)}{thin}\\alpha&H00&}}"
+                 + subs.ass_escape(t["sub"]))
     fi, fo = int(t.get("fade_in", 0.4) * 1000), int(t.get("fade_out", 0.4) * 1000)
     tags = f"\\fad({fi},{fo})"
     if t.get("font"):
