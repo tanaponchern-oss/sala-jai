@@ -13,6 +13,9 @@ with simpler words or a respelling in RESPELL (spoken form only; on-screen text 
 """
 import difflib, json, os, re, subprocess, sys
 
+# this folder holds inspect.py, which would shadow the standard module numpy needs
+sys.path = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
+
 import numpy as np
 import soundfile as sf
 
@@ -20,7 +23,7 @@ BASE = os.path.expanduser("~/.local/share/sherpa")
 TTS_DIR = f"{BASE}/tts/vits-mms-tha"
 ASR_DIR = f"{BASE}/asr/sherpa-onnx-whisper-turbo"
 RESPELL = {"สงบ": "สะหงบ", "พระพิฆเนศ": "พระพิคะเนด", "โชคลาภ": "โชคลาบ", "รู้ไหม": "รู้มั้ย",
-           "สักการะ": "สักกาละ", "บรรยากาศ": "บันยากาด", "ญาติ": "ยาด", "เกษตร": "กะเสด"}
+           "สักการะ": "สักกาละ", "บรรยากาศ": "บันยากาด", "ญาติ": "ยาด", "เกษตร": "กะเสด", "ภรรยา": "พันระยา"}
 POLISH = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,"
           "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,"
           "aresample=48000:resampler=soxr,highpass=f=80,equalizer=f=220:t=q:w=1:g=-2,"
@@ -56,7 +59,24 @@ def load_mono(path, sr=16000):
     return np.frombuffer(raw, dtype=np.float32)
 
 def norm(t):
-    return re.sub(r"[\s\.,!?]", "", t)
+    """Compare text as spoken: Whisper writes numbers as digits, the script spells them out."""
+    from pythainlp.util import num_to_thaiword
+    t = re.sub(r"\d[\d,]*", lambda m: num_to_thaiword(int(m.group().replace(",", ""))), t)
+    return re.sub(r"[\s\.,!?ๆ]", "", t)
+
+def expand_repeat(text):
+    """The model has no ๆ: say the word before it twice (เล็กๆ -> เล็กเล็ก)."""
+    if "ๆ" not in text:
+        return text
+    from pythainlp.tokenize import word_tokenize
+    out = []
+    for w in word_tokenize(text, keep_whitespace=True):
+        if w.strip() == "ๆ":
+            prev = next((x for x in reversed(out) if x.strip()), "")
+            out.append(prev)
+        else:
+            out.append(w)
+    return "".join(out)
 
 def tts(script, outdir):
     import sherpa_onnx
@@ -68,6 +88,7 @@ def tts(script, outdir):
     gap = np.zeros(int(16000 * 0.18), dtype=np.float32)
 
     def say(text, speed):
+        text = expand_repeat(text)
         for k, v in RESPELL.items():
             text = text.replace(k, v)
         text = text.replace("ำ", "ํา")  # the model has no ำ: write it as ํ + า
