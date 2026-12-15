@@ -7,3 +7,4 @@ next-env.d.ts
 
 # video editing workspace (footage and renders stay out of git)
 video-projects/
+__pycache__/

@@ -33,7 +33,7 @@ Video: `{"src": "raw/a.mp4", ...}`. Photo: `{"image": "raw/p.jpg", "dur": 4, ...
 | `in`, `out` | trim points in the source |
 | `keep` | `[[s,e],[s,e],...]` source ranges to keep, in order (manual jump cuts); replaces in/out |
 | `remove_silence` | `true` or `{"threshold": "-35dB", "min": 0.6, "pad": 0.15}`: drop pauses longer than `min` |
-| `speed` | 0.25-4 (audio pitch kept) |
+| `speed` | 0.25-4 (audio pitch kept). With `"smooth_slowmo": true`, slowed clips get motion-interpolated in-between frames (slow to render: ~1 min per 5 s) |
 | `volume` | clip audio gain (1 = as is); `mute: true` to silence it |
 | `fit` | `crop` (fill, crop edges), `blur` (fit inside, blurred copy behind), `pad` (black bars). Default: crop if the shape is close to the output's, else blur; crop when `focus_x`/`focus_y` is set |
 | `focus_x`, `focus_y` | 0-1, where to keep when cropping (0 = left/top). Vertical from horizontal: put it on the speaker. `[from, to]` pans smoothly across the clip (e.g. `[0.08, 0.92]` sweeps a wide photo left to right); photos that move are rendered at 3x and scaled down, so motion is smooth |

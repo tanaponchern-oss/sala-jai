@@ -12,6 +12,7 @@ fi
 
 python3 -W ignore -c "import pydub, cv2, pythainlp, scenedetect, librosa" 2>/dev/null || \
   pip3 install -q pydub audioop-lts opencv-python-headless pythainlp scenedetect librosa numpy pillow 2>&1 | grep -v -E "WARNING|dependency" || true
+python3 -c "import sherpa_onnx, soundfile" 2>/dev/null || pip3 install -q sherpa-onnx soundfile 2>&1 | grep -v -E "WARNING|dependency" || true
 command -v auto-editor >/dev/null || pip3 install -q auto-editor 2>&1 | grep -v WARNING || true
 
 # Thai display fonts (SIL Open Font License) from Google Fonts' GitHub repo.

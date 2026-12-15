@@ -41,19 +41,32 @@ format, style). For a short simple job, just go ahead.
 
 Needed for subtitles, and for choosing the best lines when cutting a talk down.
 
-- **ElevenLabs Scribe** (connector, Thai is good, costs the user's credits). It can only read a
-  file attached to the chat or at a direct https URL, not a file made in this container:
-  1. `creative_create_flow`, then `creative_attach_reference_file` with the user's attached
-     file (the host fills `file`) and the `flow_id`.
-  2. `creative_transcribe_audio` with `model_id: eleven_scribe_v1`, `connect_from: [node_id]`,
-     the same `flow_id`. For a long recording, first call it with `estimate_only: true` and
-     tell the user the cost.
-  3. Poll `creative_get_flow_run_status` (waiting `poll_after_seconds`) until done; save the
-     words list (`words`, or fetch `words_download_url`) to `raw/<clip>.words.json`.
-  Never call transcribe twice for the same file: each call is charged.
-- **Local Whisper** (`faster-whisper` is installed) would be free, but its model downloads need
-  the host `us.aws.cdn.hf.co`, which the user declined to allow. Don't ask again unless they bring it up.
-- **The user's own script** or an SRT they give: use it as the subtitle source directly.
+- **Local Whisper turbo, free** (`scripts/thai_voice.py`, sherpa-onnx, model fetched from
+  GitHub on first use, ~600 MB): `thai_voice.py words raw/talk.mp4 raw/talk.words.json` gives
+  timed phrases that `subs.py` and the plan's `transcript` read directly. `thai_voice.py asr FILE`
+  prints plain text. Thai accuracy is good but not perfect: read it and fix names with `fix`.
+- **ElevenLabs Scribe** (connector, better Thai, costs credits; check `account_get_usage`
+  first). It reads only a file attached to the chat or a direct https URL:
+  `creative_create_flow` → `creative_attach_reference_file` (host fills `file`) →
+  `creative_transcribe_audio` (`eleven_scribe_v1`, `connect_from`) → poll
+  `creative_get_flow_run_status`, save `words` to `raw/<clip>.words.json`. Never call twice.
+- The Hugging Face CDN (`us.aws.cdn.hf.co`) is not allowed and the user declined it; don't ask.
+- **The user's own script** or an SRT they give: use it directly.
+
+## 2b. Voice-over
+
+Best first: the user's own recorded voice (most natural on TikTok; clean it with
+`audio.clean`), then ElevenLabs `creative_generate_speech` when credits allow (~1 credit per
+character; check `account_get_usage`), then the free local Thai voice:
+`thai_voice.py tts script.txt vo/` (one line per shot; picks the best of 4 takes by
+listening back with Whisper; prints a score per line, rewrite lines under ~0.85). It sounds
+synthetic, 16 kHz, and its licence is non-commercial (MMS, CC BY-NC 4.0): tell the user.
+Build the edit around the voice: each shot = lead 0.35 s + line length + 0.4 s tail; put each
+line in `audio_tracks` at its shot start + lead, clip ambience at `volume` 0.3, and a subtitle
+cue per line (the voice can misread, the text must be right). Example generator:
+`video-projects/huachaitao-tiktok/make_plans.py` (git-ignored; copy the idea, not the file).
+Clips shorter than their line: slow them with `speed` + `"smooth_slowmo": true` (motion
+interpolation); longer ones: trim, never speed up walking footage.
 
 Check Thai spelling of names and Pali terms in the transcript (e.g. ธรรม, สติ, พระมหาธนพล
 กุสลฏฺฐายี, วัดสุทัศนเทพวราราม) and fix them with the subtitle `fix` list.

@@ -279,6 +279,9 @@ def render_clip(i, c, W, H, fps, work, preview):
     chain = []
     if speed != 1.0:
         chain.append(f"setpts=PTS/{speed}")
+        if c.get("smooth_slowmo") and speed < 1.0:
+            # motion-interpolated in-between frames instead of repeated ones
+            chain.append(f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1")
     if c.get("stabilize") and not c.get("image"):
         trf = out + ".trf"
         detect = vf + [f"[vcat]{'setpts=PTS/'+str(speed)+',' if speed != 1.0 else ''}"
