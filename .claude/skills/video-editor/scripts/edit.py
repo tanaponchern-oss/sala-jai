@@ -334,8 +334,10 @@ def render_clip(i, c, W, H, fps, work, preview):
 
 def join(clips, files, fps, work, preview):
     durs = [media_info(f)["dur"] for f in files]
-    starts, vf, af = [0.0], [], []
-    cur_v, cur_a, length = "[0:v]", "[0:a]", durs[0]
+    starts, af = [0.0], []
+    # one timebase and frame rate for every input: concat outputs AVTB, and xfade refuses mixed timebases
+    vf = [f"[{i}:v]fps={fps},settb=AVTB[n{i}]" for i in range(len(files))]
+    cur_v, cur_a, length = "[n0]", "[0:a]", durs[0]
     for i in range(1, len(files)):
         t = clips[i - 1].get("transition", "cut")
         if isinstance(t, str):
@@ -345,7 +347,7 @@ def join(clips, files, fps, work, preview):
         d = min(d, durs[i - 1] * 0.45, durs[i] * 0.45)
         nv, na = f"[v{i}]", f"[a{i}]"
         if typ in ("cut", "none") or d < 0.04:
-            vf.append(f"{cur_v}[{i}:v]concat=n=2:v=1:a=0{nv}")
+            vf.append(f"{cur_v}[n{i}]concat=n=2:v=1:a=0{nv}")
             af.append(f"{cur_a}[{i}:a]concat=n=2:v=0:a=1{na}")
             starts.append(length); length += durs[i]
         else:
@@ -355,7 +357,7 @@ def join(clips, files, fps, work, preview):
             if typ == "fadewhite":
                 xt = "fadewhite"
             off = length - d
-            vf.append(f"{cur_v}[{i}:v]xfade=transition={xt}:duration={d:.3f}:offset={off:.3f}{nv}")
+            vf.append(f"{cur_v}[n{i}]xfade=transition={xt}:duration={d:.3f}:offset={off:.3f}{nv}")
             af.append(f"{cur_a}[{i}:a]acrossfade=d={d:.3f}:c1=tri:c2=tri{na}")
             starts.append(off); length += durs[i] - d
         cur_v, cur_a = nv, na
