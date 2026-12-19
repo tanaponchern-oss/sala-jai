@@ -68,6 +68,18 @@ cue per line (the voice can misread, the text must be right). Example generator:
 Clips shorter than their line: slow them with `speed` + `"smooth_slowmo": true` (motion
 interpolation); longer ones: trim, never speed up walking footage.
 
+**The user records their own voice:** first send a read-along draft (the cut, with each script
+line numbered on screen and sample sound effects) plus the script, and ask for one file: each
+line read once, about 2 s of silence between lines, a retake by re-reading the whole line,
+5 s of room silence at the start. Then split it at the pauses (`silencedetect`), keep the last
+good take of each line (check with `thai_voice.py asr`), clean it, and re-time the shots to the
+real line lengths. They need not match the draft's timing. Example: `video-projects/kanda-tiktok/make_plans.py`
+(`draft` / `final` modes).
+
+**Sound effects:** `scripts/sfx.py sfx/` synthesises whoosh, whoosh_short, riser, chime, ching
+(coins), pop, bell (temple), click. Add them as `audio_tracks` at a cut (-0.2 s) or on a key
+word, volume 0.3-0.5; 4-8 in a one-minute short, never one on every cut.
+
 Check Thai spelling of names and Pali terms in the transcript (e.g. ธรรม, สติ, พระมหาธนพล
 กุสลฏฺฐายี, วัดสุทัศนเทพวราราม) and fix them with the subtitle `fix` list.
 
