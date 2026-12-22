@@ -36,3 +36,5 @@ Online booking and private chat with the monk existed in the claude.ai prototype
 ## Video editing
 
 The owner also sends raw footage (dhamma talks, temple, ศาลาใจ promos) to be edited into finished videos. Use the `video-editor` skill (`.claude/skills/video-editor/`): run its `scripts/setup.sh` first in a new container, work in `video-projects/` (git-ignored), never commit footage.
+
+Every finished clip is delivered together with a TikTok caption and hashtags (standing rule from the owner; see the skill).
