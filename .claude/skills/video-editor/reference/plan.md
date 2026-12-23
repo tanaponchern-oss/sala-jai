@@ -18,7 +18,7 @@ Paths are relative to the plan file. Times are seconds (`12.5`) or `"mm:ss.s"` /
   "music": MUSIC or [MUSIC, ...],
   "audio_tracks": [ TRACK, ... ],   // voice-over, sound effects: mixed with the voice, music ducks under them
   "audio": {"clean": "light", "loudness": -14, "true_peak": -1.5, "voice_volume": 1.0, "duck_ratio": 8},
-  "logo": {"src": "logo.png", "pos": "tr", "scale": 0.1, "opacity": 0.85, "start": 0, "end": null},
+  "logo": {"src": "logo.png", "pos": "tr", "scale": 0.1, "opacity": 0.85, "margin": 0.04, "start": 0, "end": null},
   "thumbnail": {"at": 12.0, "text": "หัวข้อใหญ่", "sub": "บรรทัดรอง", "color": "FFE066",
                 "font": "Kanit", "size": 0.13, "pos": "bottom", "out": "thumbnail.jpg", "image": null}
 }
@@ -92,7 +92,7 @@ can play different songs in different sections.
 
 ## STICKERS (the narrator, cut-outs)
 
-`"stickers": [{"src": "../_narrator/tell.png", "start": 0, "end": 6.2, "x": 0.17, "y": 0.705, "h": 0.19, "rise": true, "bob": 0.003}]`
+`"stickers": [{"src": "../_narrator/tell.png", "start": 0, "end": 6.2, "x": 0.1, "y": 0.80, "h": 0.135, "rise": true, "bob": 0.003}]`
 `x` = centre, `y` = bottom edge, `h` = height, all as fractions of the frame; `rise` slides it up on entry,
 `bob` is a slow float (fraction of the height, 0 = still). Drawn above the logo and under titles and subtitles.
 

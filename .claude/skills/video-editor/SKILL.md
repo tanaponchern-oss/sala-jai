@@ -147,11 +147,16 @@ files (the result gives their paths) into `video-projects/_narrator/`.
   sacred images, closing), `read` (facts, how to get there), `great` (inviting, encouraging).
 - **Credit badge with the face** top left all through, plus an end card:
   `scripts/badge.py --narrator ../_narrator --tag "place · province" --bg raw/p01.jpg` writes `credit.png`
-  (plan `logo`, pos `tl`, scale 1.0) and `endcard.jpg` (last clip, about 2 s; end logo and stickers there).
-  The badge ends at y 0.19, so put big titles at y 0.25.
-- **Standing narrator**: plan `stickers`, one entry per line of the script, pose matched to the line. Usual spot
-  x 0.17, y 0.705, h 0.19. Near a statue: x 0.14, y 0.80, h 0.15, pose `sadhu`. Move to x 0.76 if it
-  hides something on the left. Never cover a Buddha image, a face, or a sign the line talks about.
+  (plan `logo`, pos `tl`, scale 1.0, opacity 1.0, `margin` 0) and `endcard.jpg` (last clip, about 2 s; end
+  logo and stickers there). The badge sits tight in the corner, y 0.10 to 0.16, just under TikTok's menu.
+- **Standing narrator**: plan `stickers`, one entry per line of the script, pose matched to the line. The owner
+  wants the picture clear: keep the figure small and tucked into the bottom-left corner (h 0.135, bottom y 0.80,
+  left edge about 14 px in), just above TikTok's caption. Same spot all through; only the pose changes.
+  Never cover a Buddha image, a face, or a sign the line talks about.
+- **Titles** at y 0.215, about 3 s each and then gone, so the view stays open (lower if a face is there).
+- **Voice**: the owner either records it or asks for their cloned voice "Chern" (ElevenLabs). When asked, make the whole
+  script in one `eleven_v4` run with `[long pause]` between lines, two takes, split at the pauses, transcribe
+  every line (`thai_voice.py asr`) and take the clearer take per line.
 - New sticker art: put it in `_narrator/orig/`, run `scripts/cut_sticker.py` there, republish the artifact.
 
 ## Every delivery comes with a caption (owner's standing rule)

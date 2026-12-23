@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Channel credit for the owner's clips.
 badge.py --narrator DIR --tag "วัดฮาเซเดระ · นารา" --bg raw/p01.jpg [--end "เซฟไว้ แล้วไปด้วยกันนะ"] [--out .]
--> credit.png  (plan: "logo": {"src": "credit.png", "pos": "tl", "scale": 1.0, "opacity": 1.0}; 1080-wide 9:16)
+-> credit.png  (plan: "logo": {"src": "credit.png", "pos": "tl", "scale": 1.0, "opacity": 1.0, "margin": 0})
 -> endcard.jpg (last clip, about 2 s; end the logo and stickers when it starts)
 DIR holds the narrator poses (great.png for the round portrait, sadhu.png for the end card)."""
 import argparse, os
@@ -41,8 +41,8 @@ def pill(k):
     return im, p
 
 
-b, p = pill(1); m = 43                 # edit.py puts the logo at a 43 px margin; the badge sits 40/220 px in
-c = Image.new("RGBA", (1080, 400), (0, 0, 0, 0)); c.alpha_composite(b, (0, 220 - m - p)); c.save(os.path.join(A.out, "credit.png"))
+b, p = pill(0.82)                       # tucked into the top-left corner, just under TikTok's own menu
+c = Image.new("RGBA", (1080, 400), (0, 0, 0, 0)); c.alpha_composite(b, (18 - p, 196 - p)); c.save(os.path.join(A.out, "credit.png"))
 bg = ImageOps.fit(ImageOps.exif_transpose(Image.open(A.bg)).convert("RGB"), (1080, 1920)).filter(ImageFilter.GaussianBlur(14))
 bg = Image.blend(bg, Image.new("RGB", bg.size, (28, 46, 38)), .45).convert("RGBA")
 n = Image.open(os.path.join(A.narrator, "sadhu.png")).convert("RGBA"); n = n.resize((int(n.width * 640 / n.height), 640), Image.LANCZOS)

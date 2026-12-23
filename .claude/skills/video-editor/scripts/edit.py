@@ -598,7 +598,7 @@ def finish(plan, joined, mix, ass, length, W, H, fps, out, base_dir, preview):
         args += ["-i", rel(logo["src"], base_dir)]
         sc = float(logo.get("scale", 0.12))
         op = float(logo.get("opacity", 0.85))
-        m = round(min(W, H) * 0.04)
+        m = round(min(W, H) * float(logo.get("margin", 0.04)))
         pos = {"tl": (f"{m}", f"{m}"), "tr": (f"W-w-{m}", f"{m}"), "bl": (f"{m}", f"H-h-{m}"),
                "br": (f"W-w-{m}", f"H-h-{m}")}[logo.get("pos", "tr")]
         fl.append(f"[2:v]scale={even(W*sc)}:-1,format=rgba,colorchannelmixer=aa={op}[lg]")
