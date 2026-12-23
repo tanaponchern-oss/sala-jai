@@ -13,6 +13,7 @@ intermediate (cached by its settings); 2) clips are joined with cuts or transiti
 in two passes, and the picture gets titles, subtitles, logo and fades, then the final encode.
 """
 import argparse, hashlib, json, math, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -327,7 +328,8 @@ def render_clip(i, c, W, H, fps, work, preview):
     log(f"clip {i}: {len(segs)} segment(s), {dur:.2f}s, fit={fit}")
     run(args + ["-filter_complex", ";".join(vf + af), "-map", "[vout]", "-map", "[aout]",
                 "-t", f"{dur:.3f}", "-c:v", "libx264", "-crf", crf, "-preset", preset, "-g", str(fps),
-                "-c:a", "pcm_s16le", "-ar", "48000", out])
+                "-c:a", "pcm_s16le", "-ar", "48000", out[:-4] + ".part.mkv"])
+    os.replace(out[:-4] + ".part.mkv", out)      # a stopped render never leaves a broken cached clip
     return out
 
 # ---------------------------------------------------------------- stage 2: join
@@ -672,7 +674,8 @@ def main():
             c["src"] = rel(c["src"], base_dir)
         if c.get("image"):
             c["image"] = rel(c["image"], base_dir)
-    files = [render_clip(i, c, W, H, fps, work, a.preview) for i, c in enumerate(clips)]
+    with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) - 1))) as pool:   # clips are independent
+        files = list(pool.map(lambda ic: render_clip(ic[0], ic[1], W, H, fps, work, a.preview), enumerate(clips)))
     joined, starts, length = join(clips, files, fps, work, a.preview)
     json.dump({"length": length, "clip_starts": starts, "size": [W, H], "fps": fps},
               open(os.path.join(work, "timeline.json"), "w"), indent=1)
