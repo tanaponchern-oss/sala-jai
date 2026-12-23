@@ -38,3 +38,5 @@ Online booking and private chat with the monk existed in the claude.ai prototype
 The owner also sends raw footage (dhamma talks, temple, ศาลาใจ promos) to be edited into finished videos. Use the `video-editor` skill (`.claude/skills/video-editor/`): run its `scripts/setup.sh` first in a new container, work in `video-projects/` (git-ignored), never commit footage.
 
 Every finished clip is delivered together with a TikTok caption and hashtags (standing rule from the owner; see the skill).
+
+Every clip also has the owner's cartoon narrator: the face in the credit badge and the figure telling the story. The pictures are saved in the owner's private artifact (see the skill); never ask for them again, and never commit them, since this repository is public.

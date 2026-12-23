@@ -604,6 +604,16 @@ def finish(plan, joined, mix, ass, length, W, H, fps, out, base_dir, preview):
         if logo.get("start") is not None or logo.get("end") is not None:
             when = f":enable='between(t,{tsec(logo.get('start'),0)},{tsec(logo.get('end'),length)})'"
         fl.append(f"{cur}[lg]overlay={pos[0]}:{pos[1]}{when}[vl]"); cur = "[vl]"
+    for k, st in enumerate(plan.get("stickers", [])):      # narrator cut-outs etc.
+        n = args.count("-i")
+        args += ["-i", rel(st["src"], base_dir)]
+        a, b = tsec(st.get("start"), 0.0), tsec(st.get("end"), length)
+        h = even(H * float(st.get("h", 0.15)))
+        rise = f"{H*0.03:.1f}*max(0,1-(t-{a:.3f})/0.25)" if st.get("rise") else "0"
+        y = f"H*{float(st.get('y', 0.705))}-h+{rise}+{H*float(st.get('bob', 0.003)):.2f}*sin(2*PI*t/2.4)"
+        fl.append(f"[{n}:v]scale=-1:{h}:flags=lanczos,format=rgba[sk{k}]")
+        fl.append(f"{cur}[sk{k}]overlay=x='W*{float(st.get('x', 0.16))}-w/2':y='{y}':enable='gte(t,{a:.3f})*lt(t,{b:.3f})'[vs{k}]")
+        cur = f"[vs{k}]"
     post = []
     if ass:
         fontsdir = os.path.expanduser("~/.local/share/fonts")

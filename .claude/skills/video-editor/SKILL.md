@@ -134,6 +134,26 @@ version (`"quality": "web"` or `"small"`), or split it into parts.
 - Length guide: TikTok/Reels 30-90 s; YouTube Shorts ≤ 60 s; YouTube main 5-15 min;
   Facebook 1-3 min.
 
+## The narrator is in every clip (owner's standing rule)
+
+The owner's cartoon stickers are the narrator of the channel มหาเฉินเล่าเรื่อง. Put them in **every** clip and
+**never ask the owner for the picture again**. This repository is public, so the pictures are not in it. They
+are in `video-projects/_narrator/` when the container still has them; otherwise fetch them from the owner's
+private artifact "ตัวผู้เล่า มหาเฉินเล่าเรื่อง", slug `7a9a99d2-d7ec-4e45-9769-53ffd21f1d19`: claude-artifacts
+`read_file` with `paths: ["tell.png","wave.png","sadhu.png","read.png","great.png"]`, then copy the saved
+files (the result gives their paths) into `video-projects/_narrator/`.
+
+- Poses: `tell` (points, tells the story), `wave` (greeting, a new place), `sadhu` (palms together: before
+  sacred images, closing), `read` (facts, how to get there), `great` (inviting, encouraging).
+- **Credit badge with the face** top left all through, plus an end card:
+  `scripts/badge.py --narrator ../_narrator --tag "place · province" --bg raw/p01.jpg` writes `credit.png`
+  (plan `logo`, pos `tl`, scale 1.0) and `endcard.jpg` (last clip, about 2 s; end logo and stickers there).
+  The badge ends at y 0.19, so put big titles at y 0.25.
+- **Standing narrator**: plan `stickers`, one entry per line of the script, pose matched to the line. Usual spot
+  x 0.17, y 0.705, h 0.19. Near a statue: x 0.14, y 0.80, h 0.15, pose `sadhu`. Move to x 0.76 if it
+  hides something on the left. Never cover a Buddha image, a face, or a sign the line talks about.
+- New sticker art: put it in `_narrator/orig/`, run `scripts/cut_sticker.py` there, republish the artifact.
+
 ## Every delivery comes with a caption (owner's standing rule)
 
 Whenever a finished clip is sent to the owner, send a ready-to-paste **TikTok caption with hashtags**
