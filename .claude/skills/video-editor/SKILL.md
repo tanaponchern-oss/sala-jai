@@ -164,8 +164,9 @@ files (the result gives their paths) into `video-projects/_narrator/`.
 Whenever a finished clip is sent to the owner, send a ready-to-paste **TikTok caption with hashtags**
 in the same reply (also fine to save it as `out/<name>_caption.txt`). Thai, gentle voice, no hype:
 1-2 short opening lines that hook, 1-3 lines of the key facts from the clip (check them), one line
-inviting save/share, then 8-12 hashtags: the channel tag `#มหาเฉินเล่าเรื่อง`, the place, the topic,
-a few broad travel/dhamma tags, and 2-3 English ones. Keep it short (about 700 characters at most; TikTok allows far more). Also for drafts
+inviting save/share, then **exactly 5 hashtags** (TikTok takes no more; the owner's rule): the channel tag
+`#มหาเฉินเล่าเรื่อง`, the place, one broad topic tag, and for clips about Japan 2 in Japanese (e.g. `#長谷寺`
+`#奈良`) so people there find it too. Keep it short (about 700 characters at most; TikTok allows far more). Also for drafts
 and extra versions if the owner is likely to post them.
 
 ## Other tools at hand
